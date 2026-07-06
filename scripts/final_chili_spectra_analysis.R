@@ -116,7 +116,7 @@ flesh_spectra <-
   ggplot(data = flesh_med_spectra,
          aes(x = Intensity, y = MedianWaveNumber,
              color = log10(scoville_median + 1))) +
-  geom_line(alpha = 0.7, size = 0.75, aes(group = id)) +
+  geom_line(alpha = 0.7, linewidth = 0.75, aes(group = id)) +
   theme_classic(base_size = 14) +
   scale_color_viridis_c(option = "B", end = 0.9) +
   ylab("Wave Number: Flesh") +
@@ -128,7 +128,7 @@ seed_spectra <-
   ggplot(data = seed_med_spectra,
          aes(x = Intensity, y = MedianWaveNumber,
              color = log10(scoville_median + 1))) +
-  geom_line(alpha = 0.7, size = 0.75, aes(group = id)) +
+  geom_line(alpha = 0.7, linewidth = 0.75, aes(group = id)) +
   theme_classic(base_size = 14) +
   scale_color_viridis_c(option = "B", end = 0.9) +
   ylab("Wave Number: Seed") +
@@ -180,14 +180,8 @@ write.table(flesh_med_spectra,
 write.table(flesh_scoville_res$bs_coefficient_summary,
             file = "./results/peppers/chili_flesh_scoville_lasso_coefficient_summary.csv",
             sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
-write.table(flesh_scoville_res$bs_coefficient_summary,
-            file = "./results/peppers/chili_flesh_scoville_lasso_coefficient_summary.csv",
-            sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
 write.table(seed_med_spectra,
             file = "./results/peppers/chili_seed_scoville_median_wavenumber.csv",
-            sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
-write.table(seed_scoville_res$bs_coefficient_summary,
-            file = "./results/peppers/chili_seed_scoville_lasso_coefficient_summary.csv",
             sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
 write.table(seed_scoville_res$bs_coefficient_summary,
             file = "./results/peppers/chili_seed_scoville_lasso_coefficient_summary.csv",

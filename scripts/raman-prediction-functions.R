@@ -131,7 +131,7 @@ predict_from_raman <-
     message("Plotting...")
     ramanhattan_plt <-
       ggplot(bs_coefs_summary, aes(x = Intensity, color = Significant)) +
-      geom_hline(yintercept = 0, size = 0.5, alpha = 0.5, lty = 2) +
+      geom_hline(yintercept = 0, linewidth = 0.5, alpha = 0.5, lty = 2) +
       geom_point(alpha = 0.75, aes(y = Mean, size = times_selected/n_bs_reps)) +
       scale_size(range = c(0.05, 5)) +
       geom_errorbar(aes(ymin = LowerCI, ymax = UpperCI, group = "Intensity"), width = 0) +
@@ -149,7 +149,7 @@ predict_from_raman <-
         ggplot(bs_mse, aes(mse)) +
         geom_histogram(fill = "grey", color = "black", bins = 50) +
         geom_vline(xintercept = mean(na.omit(bs_mse$mse)),
-                   alpha = 0.75, size = 0.75, lty = 2, color = "red") +
+                   alpha = 0.75, linewidth = 0.75, lty = 2, color = "red") +
         theme_classic(base_size = 14) +
         theme(legend.position = "bottom") +
         ylab("Frequency in BS Replicates") +
@@ -166,7 +166,7 @@ predict_from_raman <-
         theme_classic(base_size = 14) +
         theme(legend.position = "bottom") +
         geom_vline(xintercept = mean(na.omit(var_exp$variance_explained)),
-                   alpha = 0.75, size = 0.75, lty = 2, color = "red") +
+                   alpha = 0.75, linewidth = 0.75, lty = 2, color = "red") +
         scale_y_log10() +
         annotation_logticks(side = "l") +
         ylab("Frequency in BS Replicates") +

@@ -45,7 +45,7 @@ med_spectra <- merge(med_spectra, unique(beer_dat[, c(1, 11)]), by = "id")
 abv_spectra <-
   ggplot(data = med_spectra,
          aes(x = Intensity, y = MedianWaveNumber, color = ABV)) +
-  geom_line(alpha = 0.7, size = 0.75, aes(group = id)) +
+  geom_line(alpha = 0.7, linewidth = 0.75, aes(group = id)) +
   theme_classic(base_size = 14) +
   scale_color_viridis_c(option = "A", end = 0.9) +
   ylab("Wave Number") +
