@@ -36,8 +36,12 @@ This repository is organized into the following top-level directories.
 
 * **code**:
   collection of R and Python scripts used for the analysis described in the pub as well as for generating the figures.
+* **scripts**:
+  the original "as-published" analysis scripts that reproduce the beer and pepper prediction figures (Figures 4 and 5) from the `data-old/` layout.
 * **data**:
   subdirectories of spectral data recorded as csv files.
+* **data-old**:
+  the original data layout used to generate the published prediction results; read by the `scripts/` pipeline.
 * **envs**:
   YAML file including the packages and dependencies used for creating the conda environment.
 * **notebooks**:
@@ -84,23 +88,27 @@ Below is a brief, stepwise overview of how to generate each figure in the pub (a
 
 1. Generate Figure 2 (visualization of raw spectra) by running `notebooks/Fig-2_Raw-Spectra.ipynb`.
 2. Generate Figure 3 (spectral clustering of samples via PCA and LDA) by running `Rscript code/raman-cluster-plot.R` from the root of the repository.
-3. Generate Figure 4 (local importance and contribution of spectra in predicting alcohol content) by running `Rscript code/beer_spectra_analysis.R` from the root of the repository.
-4. Generate Figure 5 (local importance and contribution of spectra in predicting perceived heat) by running `Rscript code/chili_seed_spectra_analysis.R` from the root of the repository.
+3. Generate Figure 4 (local importance and contribution of spectra in predicting alcohol content) by running `Rscript scripts/final_beer_spectra_analysis.R` from the root of the repository.
+4. Generate Figure 5 (local importance and contribution of spectra in predicting perceived heat) by running `Rscript scripts/final_chili_spectra_analysis.R` from the root of the repository. This script runs both the pepper-seed and pepper-flesh analyses.
 
-> **Note on the pepper-flesh results.** The committed pepper *flesh* outputs
-> (`results/peppers/chili_flesh_scoville_*`) were produced by an earlier version of
-> the analysis code that is not preserved in this repository; the steps above only
-> cover the pepper *seed* analysis (`code/chili_seed_spectra_analysis.R`). There is
-> therefore no in-repo script that regenerates the flesh outputs.
+> **Reproducing the prediction analyses (Figures 4 and 5).** The scripts in
+> `scripts/`, together with the original data layout in `data-old/`, are the
+> "as-published" pipeline that generated the committed beer and pepper results
+> (including the pepper *flesh* outputs). The refactored versions under `code/` are
+> a later, more portable rewrite and are **not** guaranteed to reproduce the
+> published figures. Because the bootstrap is not seeded, re-running these scripts
+> reproduces the published median spectra exactly and the coefficient profiles in
+> substance, but not bit-for-bit.
 
 ### Compute Specifications
 
 The OpenRAMAN spectrometer was connected to a HP 255 G8 Notebook PC running Windows 10. All of the analysis was done on Apple MacBook Pro computers running macOS Sonoma.
 
-The prediction analyses parallelize the bootstrap across CPU cores; the number of
-workers defaults to `parallel::detectCores() - 1`. On macOS/Linux the summary step
-uses `parallel::mclapply` (forking); on Windows `mclapply` falls back to serial
-execution, which affects runtime but not results.
+The prediction analyses parallelize the bootstrap across CPU cores. The `scripts/`
+(as-published) pipeline uses a fixed number of workers, while the refactored
+`code/` versions default to `parallel::detectCores() - 1`. The coefficient-summary
+step uses `parallel::mclapply` (forking on macOS/Linux); on Windows `mclapply`
+falls back to serial execution, which affects runtime but not results.
 
 ## Contributing
 
