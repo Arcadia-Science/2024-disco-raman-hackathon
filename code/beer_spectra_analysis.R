@@ -54,7 +54,7 @@ med_spectra <- merge(med_spectra, unique(beer_dat[, c("id", "ABV")]), by = "id")
 abv_spectra <-
   ggplot(data = med_spectra,
          aes(y = MedianIntensity, x = Pixel, color = ABV)) +
-  geom_line(alpha = 0.7, size = 0.75, aes(group = id)) +
+  geom_line(alpha = 0.7, linewidth = 0.75, aes(group = id)) +
   theme_classic(base_size = 14) +
   scale_color_viridis_c(option = "A", end = 0.9) +
   ylab("Pixel") +
@@ -86,6 +86,6 @@ ggsave(final_abv_plt, height = 8, width = 14, dpi = 600,
 # Save some other intermediates:
 write.table(med_spectra, file = "./results/beer/beer_abv_median_pixel.csv",
             sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
-write.table(abv_res$bs_coefficient_summary,
+write.table(abv_res$bs_coefficient_summary$bs_coefs_summary,
             file = "./results/beer/beer_abv_lasso_coefficient_summary.csv",
             sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)

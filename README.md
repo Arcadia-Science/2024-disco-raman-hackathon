@@ -87,9 +87,20 @@ Below is a brief, stepwise overview of how to generate each figure in the pub (a
 3. Generate Figure 4 (local importance and contribution of spectra in predicting alcohol content) by running `Rscript code/beer_spectra_analysis.R` from the root of the repository.
 4. Generate Figure 5 (local importance and contribution of spectra in predicting perceived heat) by running `Rscript code/chili_seed_spectra_analysis.R` from the root of the repository.
 
+> **Note on the pepper-flesh results.** The committed pepper *flesh* outputs
+> (`results/peppers/chili_flesh_scoville_*`) were produced by an earlier version of
+> the analysis code that is not preserved in this repository; the steps above only
+> cover the pepper *seed* analysis (`code/chili_seed_spectra_analysis.R`). There is
+> therefore no in-repo script that regenerates the flesh outputs.
+
 ### Compute Specifications
 
 The OpenRAMAN spectrometer was connected to a HP 255 G8 Notebook PC running Windows 10. All of the analysis was done on Apple MacBook Pro computers running macOS Sonoma.
+
+The prediction analyses parallelize the bootstrap across CPU cores; the number of
+workers defaults to `parallel::detectCores() - 1`. On macOS/Linux the summary step
+uses `parallel::mclapply` (forking); on Windows `mclapply` falls back to serial
+execution, which affects runtime but not results.
 
 ## Contributing
 

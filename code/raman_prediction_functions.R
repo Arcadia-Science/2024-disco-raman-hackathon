@@ -42,7 +42,8 @@ get_median_profile <-
 
 # A function to run the Lasso regression with bootstrapping
 run_lasso_bootstrap <-
-  function(predictors, response_var, n_bs_reps, sample_size, nfolds = 10) {
+  function(predictors, response_var, n_bs_reps, sample_size, nfolds = 10,
+           n_cores = max(1L, parallel::detectCores() - 1L)) {
     # Conduct bootstrap replicates in parallel with a progress bar (pblapply)
     lasso_res <-
       pblapply(1:n_bs_reps, function(x) {
@@ -100,14 +101,15 @@ run_lasso_bootstrap <-
                     mse = mse,
                     cv_lasso = cv_lasso,
                     variance_explained = variance_explained))
-      }, cl = 9L)
+      }, cl = n_cores)
 
     return(lasso_res)
   }
 
 # A function to summarize the results of the Lasso regression
 summarize_lasso_bootstrap <-
-  function(lasso_res, n_bs_reps) {
+  function(lasso_res, n_bs_reps,
+           n_cores = max(1L, parallel::detectCores() - 1L)) {
     # Pull out the coefficients
     bs_coefs <-
       do.call(cbind, lapply(lasso_res, function(x) x$optimal_coefficients[, 1]))
@@ -133,7 +135,7 @@ summarize_lasso_bootstrap <-
                           LowerCI = lower_ci,
                           UpperCI = upper_ci,
                           Pixel = as.numeric(pixel)))
-      }, mc.cores = 9L)
+      }, mc.cores = n_cores)
     bs_coefs_summary <- do.call(rbind, bs_coefs_summary)
 
     # Attribute significance to the points for which the CI for the confidence
@@ -160,7 +162,7 @@ plot_lasso_results <-
     # bootstrap replicates
     ramanhattan_plt <-
       ggplot(lasso_summary$bs_coefs_summary, aes(x = Pixel, color = Significant)) + # nolint
-      geom_hline(yintercept = 0, size = 0.5, alpha = 0.5, lty = 2) +
+      geom_hline(yintercept = 0, linewidth = 0.5, alpha = 0.5, lty = 2) +
       geom_point(alpha = 0.75, aes(y = Mean, size = times_selected/n_bs_reps)) + # nolint
       scale_size(range = c(0.05, 5)) +
       geom_errorbar(aes(ymin = LowerCI, ymax = UpperCI, group = "Pixel"), width = 0) + # nolint
@@ -178,7 +180,7 @@ plot_lasso_results <-
         ggplot(lasso_summary$bs_mse, aes(mse)) + # nolint
         geom_histogram(fill = "grey", color = "black", bins = 50) +
         geom_vline(xintercept = mean(na.omit(lasso_summary$bs_mse$mse)),
-                   alpha = 0.75, size = 0.75, lty = 2, color = "red") +
+                   alpha = 0.75, linewidth = 0.75, lty = 2, color = "red") +
         theme_classic(base_size = 14) +
         theme(legend.position = "bottom") +
         ylab("Frequency in BS Replicates") +
@@ -196,7 +198,7 @@ plot_lasso_results <-
         theme_classic(base_size = 14) +
         theme(legend.position = "bottom") +
         geom_vline(xintercept = mean(na.omit(var_exp$variance_explained)),
-                   alpha = 0.75, size = 0.75, lty = 2, color = "red") +
+                   alpha = 0.75, linewidth = 0.75, lty = 2, color = "red") +
         scale_y_log10() +
         annotation_logticks(side = "l") +
         ylab("Frequency in BS Replicates") +
@@ -220,7 +222,8 @@ plot_lasso_results <-
 predict_from_raman <-
   function(spectral_data, response_var,
            n_bs_reps = 5000, training_prop = 0.75,
-           plot_results = TRUE) {
+           plot_results = TRUE,
+           n_cores = max(1L, parallel::detectCores() - 1L)) {
     ## Function to predict some quantitative response variable from Raman
     ## spectra using lasso regression and a bootstrapping procedure to
     ## estimate the stability and CI of the coefficients.
@@ -243,10 +246,11 @@ predict_from_raman <-
     message("Conducting Lasso (L1) regression bootstrap procedure...")
     lasso_res <-
       run_lasso_bootstrap(median_profile$predictors, response_var,
-                          n_bs_reps, sample_size)
+                          n_bs_reps, sample_size, n_cores = n_cores)
 
     message("Summarizing results...")
-    lasso_summary <- summarize_lasso_bootstrap(lasso_res, n_bs_reps)
+    lasso_summary <- summarize_lasso_bootstrap(lasso_res, n_bs_reps,
+                                               n_cores = n_cores)
 
     # If not plotting the results, return the results as a list,
     # otherwise plot and proceed and include the plots in the output
