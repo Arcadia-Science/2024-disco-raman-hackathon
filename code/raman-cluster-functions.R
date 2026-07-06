@@ -33,7 +33,7 @@ load_spectra <- function(path) {
   dat <- do.call(cbind, dat)
 
   # Return
-  return(dat)
+  dat
 }
 
 ## 'calculate_and_plot_PCA'
@@ -57,7 +57,7 @@ plot_pca <- function(data,
 
   # Get colors for each sample
   unique_samples <- unique(samples)
-  cols <- all_colors[seq_len(length(unique_samples))]
+  cols <- all_colors[seq_along(unique_samples)]
   sample_colors <- setNames(cols, unique_samples)
   unique_colors <- sample_colors[samples]
 
@@ -92,7 +92,7 @@ plot_pca <- function(data,
 
   # Return (if return == TRUE)
   if (return == TRUE) {
-    return(pca)
+    pca
   }
 }
 
@@ -118,7 +118,7 @@ plot_lda <- function(data, samples, return = FALSE, ...) {
 
   # Get colors for each sample
   unique_samples <- unique(samples)
-  cols <- all_colors[seq_len(length(unique_samples))]
+  cols <- all_colors[seq_along(unique_samples)]
   sample_colors <- setNames(cols, unique_samples)
   unique_colors <- sample_colors[samples]
 
@@ -154,6 +154,6 @@ plot_lda <- function(data, samples, return = FALSE, ...) {
 
   # Return (if return == TRUE)
   if (return == TRUE) {
-    return(mod)
+    mod
   }
 }

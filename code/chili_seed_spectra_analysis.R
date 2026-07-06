@@ -70,7 +70,7 @@ seed_spectra <-
   ggplot(data = seed_med_spectra,
          aes(y = MedianIntensity, x = Pixel,
              color = log10(mean_scoville + 1))) +
-  geom_line(alpha = 0.7, size = 0.75, aes(group = id)) +
+  geom_line(alpha = 0.7, linewidth = 0.75, aes(group = id)) +
   theme_classic(base_size = 14) +
   scale_color_viridis_c(option = "B", end = 0.9) +
   xlab("Pixel") +
@@ -103,13 +103,9 @@ ggsave(final_seed_plt, height = 8, width = 14, dpi = 600,
 
 # Save some other intermediates:
 write.table(seed_med_spectra,
-            file = paste0(out_dir, "chili_seed_scoville_median_Pixel.csv"),
+            file = paste0(out_dir, "chili_seed_scoville_median_wavenumber.csv"),
             sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
-write.table(seed_scoville_res$bs_coefficient_summary,
-            file = paste0(out_dir,
-                          "chili_seed_scoville_lasso_coefficient_summary.csv"),
-            sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)
-write.table(seed_scoville_res$bs_coefficient_summary,
+write.table(seed_scoville_res$bs_coefficient_summary$bs_coefs_summary,
             file = paste0(out_dir,
                           "chili_seed_scoville_lasso_coefficient_summary.csv"),
             sep = ",", col.names = TRUE, row.names = FALSE, quote = FALSE)

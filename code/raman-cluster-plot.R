@@ -36,7 +36,9 @@ pdf("results/raman-cluster-plots.pdf",
   width = 16,
   height = 4
 )
-par(mfrow = c(1, 4))
+# NOTE: an ineffective par(mfrow) call was removed here. plot_pca and plot_lda
+# each set their own layout internally, which overrides mfrow, so the output
+# PDF has one panel per page (matching the committed results).
 
 # PCA on all data
 data <- t(all)
