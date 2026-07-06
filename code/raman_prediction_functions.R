@@ -36,8 +36,8 @@ get_median_profile <-
     median_profile <- median_profile[, -1]
 
     # Return a matrix for compatibility with glmnet
-    return(list(median_intensity = median_intensity,
-                predictors = as.matrix(median_profile)))
+    list(median_intensity = median_intensity,
+         predictors = as.matrix(median_profile))
   }
 
 # A function to run the Lasso regression with bootstrapping
@@ -97,13 +97,13 @@ run_lasso_bootstrap <-
           variance_explained <- NA
         }
         # And return outputs
-        return(list(optimal_coefficients = optimal_coefficients,
-                    mse = mse,
-                    cv_lasso = cv_lasso,
-                    variance_explained = variance_explained))
+        list(optimal_coefficients = optimal_coefficients,
+             mse = mse,
+             cv_lasso = cv_lasso,
+             variance_explained = variance_explained)
       }, cl = n_cores)
 
-    return(lasso_res)
+    lasso_res
   }
 
 # A function to summarize the results of the Lasso regression
@@ -131,10 +131,10 @@ summarize_lasso_bootstrap <-
         se <- sd / sqrt(sum(!is.na(x)))
         lower_ci <- mean - qt(0.975, sum(!is.na(x)) - 1) * se
         upper_ci <- mean + qt(0.975, sum(!is.na(x)) - 1) * se
-        return(data.frame(Mean = mean, SD = sd, SE = se,
-                          LowerCI = lower_ci,
-                          UpperCI = upper_ci,
-                          Pixel = as.numeric(pixel)))
+        data.frame(Mean = mean, SD = sd, SE = se,
+                   LowerCI = lower_ci,
+                   UpperCI = upper_ci,
+                   Pixel = as.numeric(pixel))
       }, mc.cores = n_cores)
     bs_coefs_summary <- do.call(rbind, bs_coefs_summary)
 
@@ -150,8 +150,8 @@ summarize_lasso_bootstrap <-
     bs_mse <- unlist(lapply(lasso_res, function(x) x$mse))
     bs_mse <- data.frame(bs_rep = 1:n_bs_reps, mse = bs_mse)
 
-    return(list(bs_coefs_summary = bs_coefs_summary,
-                bs_mse = bs_mse))
+    list(bs_coefs_summary = bs_coefs_summary,
+         bs_mse = bs_mse)
   }
 
 # A function to plot the results of the Lasso regression
@@ -211,10 +211,10 @@ plot_lasso_results <-
                   plot_grid(mse_plt, var_exp_plt, ncol = 1, align = "v"),
                   ncol = 2, rel_widths = c(3, 1))
     )
-    return(list(ramanhattan_plt = ramanhattan_plt,
-                mse_plot = mse_plt,
-                var_explained_plot = var_exp_plt,
-                combined_final_plot = final_ramanhattan_plt))
+    list(ramanhattan_plt = ramanhattan_plt,
+         mse_plot = mse_plt,
+         var_explained_plot = var_exp_plt,
+         combined_final_plot = final_ramanhattan_plt)
   }
 
 # A function to format the Raman spectra and predict the response
@@ -256,12 +256,12 @@ predict_from_raman <-
     # otherwise plot and proceed and include the plots in the output
     if (plot_results == FALSE) {
       message("Done!")
-      return(list(
+      list(
         median_sample_intensity = median_profile$median_intensity,
         median_profile = median_profile$predictors,
         lasso_results = lasso_res,
         bs_coefficient_summary = lasso_summary
-      ))
+      )
     } else {
       message("Plotting...")
       lasso_plots <-
@@ -270,7 +270,7 @@ predict_from_raman <-
       message("Done!")
       # And return the results, converting the median profile to a data.frame
       # with an "id" column
-      return(list(
+      list(
         median_sample_intensity = median_profile$median_intensity,
         median_profile = median_profile$predictors,
         lasso_results = lasso_res,
@@ -279,6 +279,6 @@ predict_from_raman <-
         var_explained_plot = lasso_plots$var_explained_plot,
         mse_plot = lasso_plots$mse_plot,
         combined_final_plot = lasso_plots$combined_final_plot
-      ))
+      )
     }
   }
